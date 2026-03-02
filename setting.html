@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartTeacher Application - Setting</title>
+<style>
+body { margin:0; padding:0; font-family: Arial, Helvetica, sans-serif; background:#000; color:gold; }
+.header-utama { background: linear-gradient(90deg,#003f7f,#0059b3); padding:12px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.6); color:#ffd700; border-bottom-left-radius:12px; border-bottom-right-radius:12px; }
+.header-utama h2 { margin:0; font-size:20px; font-weight:bold; }
+.setting-container { display:flex; flex-direction:column; gap:12px; padding:12px; margin-bottom:70px;}
+.biodata-group { border:1px solid #222; padding:10px; border-radius:8px;}
+.biodata-group h3 { font-size:16px; color:#daa520; margin:4px 0 8px 0; border-bottom:1px solid #222; padding-bottom:4px; }
+.setting-container input { width:100%; height:38px; padding:6px 8px; border-radius:6px; border:1px solid #ccc; background:#222; color:gold; font-size:14px; box-sizing:border-box; margin-bottom:6px; }
+.group-buttons { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;}
+.group-buttons button { flex:1; padding:8px; background:#003f7f; color:gold; border:none; border-radius:6px; cursor:pointer; font-weight:bold; }
+.group-buttons button:active { background:#00264d; transform:scale(0.95); }
+.footer-menu { display:flex; justify-content:flex-start; background:#111; padding:10px; position:fixed; bottom:0; width:100%; box-shadow:0 -2px 6px black;}
+.footer-menu button { background:#222; border:none; color:gold; padding:8px 12px; border-radius:8px; font-size:14px; cursor:pointer; font-weight:bold; }
+.footer-menu button:active { background:#333; transform:scale(0.95);}
+.toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:black; color:gold; padding:10px 20px; border-radius:10px; display:none; z-index:999; font-size:0.85em;}
+</style>
+</head>
+<body>
+
+<header class="header-utama">
+  <h2>SmartTeacher Application</h2>
+</header>
+
+<main class="setting-container">
+
+  <!-- SEKOLAH -->
+  <div class="biodata-group" id="groupSekolah">
+    <h3>DATA SEKOLAH</h3>
+    <input id="namaSekolah" placeholder="Nama Sekolah">
+    <input id="npsn" placeholder="NPSN" type="number" inputmode="numeric" pattern="[0-9]*">
+    <input id="alamatSekolah" placeholder="Alamat Sekolah">
+    <input id="telpSekolah" placeholder="Telepon" type="tel" inputmode="numeric" pattern="[0-9]*">
+    <input id="email" placeholder="Email">
+    <input id="kepsek" placeholder="Nama Kepala Sekolah">
+    <div class="group-buttons">
+      <button onclick="editSekolah()">EDIT</button>
+      <button onclick="hapusSekolah()">HAPUS</button>
+      <button onclick="simpanSekolah()">SIMPAN</button>
+      <button onclick="pdfSekolah()">PDF</button>
+    </div>
+  </div>
+
+  <!-- GURU -->
+  <div class="biodata-group" id="groupGuru">
+    <h3>DATA GURU</h3>
+    <input id="namaGuru" placeholder="Nama Guru">
+    <input id="nipGuru" placeholder="NIP" type="number" inputmode="numeric" pattern="[0-9]*">
+    <input id="nikGuru" placeholder="NIK" type="number" inputmode="numeric" pattern="[0-9]*">
+    <input id="jkGuru" placeholder="Jenis Kelamin">
+    <input id="ttlGuru" placeholder="Tempat Lahir">
+    <input id="tglLahirGuru" placeholder="Tanggal Lahir (DDMMYYYY)">
+    <input id="umurGuru" placeholder="Umur" readonly>
+    <input id="alamatGuru" placeholder="Alamat">
+    <input id="telpGuru" placeholder="No HP" type="tel" inputmode="numeric" pattern="[0-9]*">
+    <input id="mapelGuru" placeholder="Mata Pelajaran">
+    <input id="statusGuru" placeholder="Status Guru">
+    <div class="group-buttons">
+      <button onclick="editGuru()">EDIT</button>
+      <button onclick="hapusGuru()">HAPUS</button>
+      <button onclick="simpanGuru()">SIMPAN</button>
+      <button onclick="pdfGuru()">PDF</button>
+    </div>
+  </div>
+
+  <!-- SISWA (Tombol ke halaman Siswa) -->
+  <div class="biodata-group" id="groupSiswa">
+    <h3>DATA SISWA & ORTU</h3>
+    <div class="group-buttons">
+      <button onclick="window.location.href='data-siswa.html'">Buka Data Siswa</button>
+    </div>
+  </div>
+
+  <!-- PASSWORD -->
+  <div class="biodata-group">
+    <h3>KEAMANAN</h3>
+    <input type="text" id="passwordBaru" placeholder="Password Login">
+    <div class="group-buttons">
+      <button onclick="simpanPassword()">SIMPAN PASSWORD</button>
+      <button onclick="resetData()">RESET DATA</button>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer-menu">
+  <button onclick="kembali()">⬅ Kembali</button>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let biodata = JSON.parse(localStorage.getItem("biodataGuru"))||{sekolah:{},guru:{},siswa:{},wali:{},password:""};
+
+function showToast(msg){ const t=document.getElementById("toast"); t.innerText=msg; t.style.display="block"; setTimeout(()=>t.style.display="none",2000); }
+function hitungUmur(fld,ufld){ let v=document.getElementById(fld).value; if(!v) return; let d=parseInt(v.substr(0,2)),m=parseInt(v.substr(2,2))-1,y=parseInt(v.substr(4,4)); let l=new Date(y,m,d),s=new Date(); let u=s.getFullYear()-l.getFullYear(); let mo=s.getMonth()-l.getMonth(); if(mo<0||(mo===0&&s.getDate()<l.getDate())) u--; document.getElementById(ufld).value=u;}
+document.getElementById("tglLahirGuru").addEventListener("input",()=>hitungUmur("tglLahirGuru","umurGuru"));
+
+// Load data
+function loadData(){
+  Object.assign(document.getElementById("namaSekolah"),{value:biodata.sekolah.nama||""});
+  Object.assign(document.getElementById("npsn"),{value:biodata.sekolah.npsn||""});
+  Object.assign(document.getElementById("alamatSekolah"),{value:biodata.sekolah.alamat||""});
+  Object.assign(document.getElementById("telpSekolah"),{value:biodata.sekolah.telp||""});
+  Object.assign(document.getElementById("email"),{value:biodata.sekolah.email||""});
+  Object.assign(document.getElementById("kepsek"),{value:biodata.sekolah.kepsek||""});
+  for(let k of ["namaGuru","nipGuru","nikGuru","jkGuru","ttlGuru","tglLahirGuru","umurGuru","alamatGuru","telpGuru","mapelGuru","statusGuru"])
+    document.getElementById(k).value=biodata.guru[k.replace("Guru","").toLowerCase()]||document.getElementById(k).value;
+  document.getElementById("passwordBaru").value=biodata.password||"";
+}
+window.onload=loadData;
+
+// Simpan
+function simpanSekolah(){ biodata.sekolah={ nama:document.getElementById("namaSekolah").value,npsn:document.getElementById("npsn").value,alamat:document.getElementById("alamatSekolah").value,telp:document.getElementById("telpSekolah").value,email:document.getElementById("email").value,kepsek:document.getElementById("kepsek").value}; localStorage.setItem("biodataGuru",JSON.stringify(biodata)); showToast("Data Sekolah Tersimpan");}
+function simpanGuru(){ biodata.guru={ nama:document.getElementById("namaGuru").value,nip:document.getElementById("nipGuru").value,nik:document.getElementById("nikGuru").value,jk:document.getElementById("jkGuru").value,ttl:document.getElementById("ttlGuru").value,tglLahir:document.getElementById("tglLahirGuru").value,umur:document.getElementById("umurGuru").value,alamat:document.getElementById("alamatGuru").value,telp:document.getElementById("telpGuru").value,mapel:document.getElementById("mapelGuru").value,status:document.getElementById("statusGuru").value}; localStorage.setItem("biodataGuru",JSON.stringify(biodata)); showToast("Data Guru Tersimpan");}
+function simpanPassword(){ biodata.password=document.getElementById("passwordBaru").value; localStorage.setItem("biodataGuru",JSON.stringify(biodata)); showToast("Password Tersimpan");}
+
+// Reset & Hapus
+function resetData(){ const pw=biodata.password||""; biodata={sekolah:{},guru:{},siswa:{},wali:{},password:pw}; localStorage.setItem("biodataGuru",JSON.stringify(biodata)); loadData(); showToast("Semua data di-reset kecuali password");}
+function hapusSekolah(){ biodata.sekolah={}; simpanSekolah(); loadData();}
+function hapusGuru(){ biodata.guru={}; simpanGuru(); loadData();}
+
+// Edit fokus
+function editSekolah(){document.getElementById("namaSekolah").focus();}
+function editGuru(){document.getElementById("namaGuru").focus();}
+function kembali(){ window.history.back();}
+
+// PDF diarahkan ke preview page di halaman yang sama
+function pdfSekolah(){ window.location.href = `preview-pdf.html?type=sekolah`; }
+function pdfGuru(){ window.location.href = `preview-pdf.html?type=guru`; }
+
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>login</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="login-body">
+
+<div class="login-box">
+  <h2>LOGIN GURU</h2>
+  <div>Username: <span id="userNama">...</span></div>
+  <input type="password" id="password" placeholder="Masukkan Password">
+  <button onclick="login()">LOGIN</button>
+  <p id="infoLogin"></p>
+</div>
+
+<script src="auth.js"></script>
+<script>
+  // Ambil nama guru dari localStorage setting
+  const biodata = JSON.parse(localStorage.getItem("biodataGuru")) || {};
+  const namaGuru = (biodata.guru && biodata.guru.nama) ? biodata.guru.nama : "Admin";
+  document.getElementById("userNama").innerText = namaGuru;
+</script>
+
+</body>
+</html>
